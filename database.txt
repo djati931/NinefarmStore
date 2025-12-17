@@ -1,0 +1,63 @@
+-- -----------------------------------------------------
+-- DATABASE: db_kasir_pertanian
+-- -----------------------------------------------------
+CREATE DATABASE IF NOT EXISTS `db_kasir_pertanian` DEFAULT CHARACTER SET utf8 ;
+USE `db_kasir_pertanian` ;
+
+-- -----------------------------------------------------
+-- Table `users` (Admin/Kasir)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `username` VARCHAR(50) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL, -- Harus di-hash!
+  `nama_lengkap` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `products`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `products` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `barcode` VARCHAR(50) UNIQUE,
+  `nama_produk` VARCHAR(255) NOT NULL,
+  `harga_beli` DECIMAL(10,2) NOT NULL,
+  `harga_jual` DECIMAL(10,2) NOT NULL,
+  `stok` INT NOT NULL DEFAULT 0,
+  `nama_kategori` VARCHAR(100) NULL AFTER `stok`,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`kategori_id`) REFERENCES `categories`(`id`)
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `transactions` (Header Transaksi)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `transactions` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `tanggal_transaksi` DATETIME NOT NULL,
+  `total_transaksi` DECIMAL(10,2) NOT NULL,
+  `metode_pembayaran` ENUM('Tunai', 'Transfer') NOT NULL,
+  `uang_dibayar` DECIMAL(10,2) NOT NULL,
+  `kembalian` DECIMAL(10,2) NOT NULL,
+  `kasir_id` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`kasir_id`) REFERENCES `users`(`id`)
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `transaction_details` (Detail Item Transaksi)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `transaction_details` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `transaction_id` INT NOT NULL,
+  `product_id` INT NOT NULL,
+  `qty` INT NOT NULL,
+  `harga_saat_transaksi` DECIMAL(10,2) NOT NULL,
+  `diskon_item` DECIMAL(10,2) DEFAULT 0.00,
+  `subtotal` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`transaction_id`) REFERENCES `transactions`(`id`),
+  FOREIGN KEY (`product_id`) REFERENCES `products`(`id`)
+) ENGINE = InnoDB;
